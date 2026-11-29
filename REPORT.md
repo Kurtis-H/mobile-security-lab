@@ -138,11 +138,11 @@ The fixes were retested on 27 November 2026: a new release APK was built from `m
 |---|---|---|---|
 | MS-01 | fixed | Release builds are signed from `android/key.properties`, with no fallback to the debug key. Without it the build fails | Signed by the release key, not the debug certificate. MobSF no longer flags it |
 | MS-02 | fixed | Plain HTTP to the local API is allowed in debug and profile builds only. Release builds are HTTPS-only | No cleartext domain config in the release APK |
-| MS-03 | fixed | The demo key is a compile-time `null` in release builds, and the demo button is hidden | `key-user-1` is in none of the APK's `libapp.so` builds |
+| MS-03 | fixed | The demo key is a compile-time `null` in release builds, and the demo button is hidden. Since the app gained email and password sign-in, the demo email and password are built the same way | `key-user-1`, `user1@example.test` and `booking-demo-password` are in none of the APK's `libapp.so` builds |
 | MS-04 | fixed | `allowBackup="false"`, plus data extraction rules that exclude everything on Android 12 and later | MobSF no longer flags backups |
 | MS-05 | accepted | Wider device reach for a demo app with no data at rest. Revisit as Android 7 to 9 decline | Still present, as expected |
 
-booking-mobile's own CI now also checks the release build on every change: a build without a key must fail, a keyed build must not be debug-signed, and the demo key must not be in the binary.
+booking-mobile's own CI now also checks the release build on every change: a build without a key must fail, a keyed build must not be debug-signed, and the demo key, email and password must not be in the binary.
 
 ## Appendix A: Reproducing the findings
 
