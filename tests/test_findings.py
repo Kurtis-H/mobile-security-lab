@@ -72,11 +72,16 @@ def test_ms03_demo_key_compiled_in(apk: zipfile.ZipFile) -> None:
     # its secret scan doesn't read. The bytes are there all the same.
     libs = [n for n in apk.namelist() if n.endswith("/libapp.so")]
     assert libs, "no libapp.so in the APK: not a Flutter release build?"
-    with_key = [n for n in libs if b"key-user-1" in apk.read(n)]
+    # The demo account is now an email and password too (sign-in); none of it
+    # may ship in a release build.
+    demo = [b"key-user-1", b"user1@example.test", b"booking-demo-password"]
+    found = {d.decode(): [n for n in libs if d in apk.read(n)] for d in demo}
+    shipped = {d: n for d, n in found.items() if n}
     verdict(
         "MS-03",
-        bool(with_key),
-        f"`key-user-1` found in {len(with_key)} of {len(libs)} libapp.so builds",
+        bool(shipped),
+        "; ".join(f"`{d}` found in {len(n)} of {len(libs)} libapp.so builds" for d, n in shipped.items())
+        or f"no demo key, email or password in any of {len(libs)} libapp.so builds",
     )
 
 
