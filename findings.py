@@ -87,11 +87,8 @@ FINDINGS = [
         mobsf="high",
         masvs="MASVS-CODE-1",
         mobsf_title="App can be installed on a vulnerable unpatched Android version",
-        status="accepted",
-        accepted_because=(
-            "Wider device reach for a demo app that holds no data at rest: its only "
-            "secret lives in memory for the session. Revisit as Android 7 to 9 decline."
-        ),
+        status="fixed",
+        fixed_in="booking-mobile#44",
     ),
 ]
 

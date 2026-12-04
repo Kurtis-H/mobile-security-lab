@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.1 (retest after remediation) |
-| Date | 27 November 2026 (assessment and retest) |
+| Version | 1.2 (second retest) |
+| Date | 27 November 2026 (assessment and first retest), 4 December 2026 (second retest) |
 | Prepared by | Kurtis H |
 | Target | The release APK of [booking-mobile](https://github.com/Kurtis-H/booking-mobile), built from `main` with Flutter stable |
 | Approach | Static analysis of the built APK with MobSF, plus manual review of the source and the APK |
@@ -12,7 +12,7 @@
 
 The Android app was assessed as a user would install it: the release APK, built from source in CI and scanned with MobSF. **5 findings were raised: 0 High, 2 Medium and 3 Low.** One of them (MS-03) was found by hand, not by the scanner. Every finding is checked by an automated test against each new build, so the report stays true as the app changes.
 
-**Retest (version 1.1):** four findings are fixed and verified in a new release build (MS-01 to MS-04). MS-05 is an accepted risk, with its reason. See [section 8](#8-retest).
+**Retest (versions 1.1 and 1.2):** all five findings are fixed and verified in new release builds. MS-01 to MS-04 were fixed first; MS-05, at first accepted for wider device reach, was fixed in the second retest. See [section 8](#8-retest).
 
 The two Medium findings are about how the release build is made, not about the app's code. The release APK is signed with the debug certificate (MS-01), and it still allows plain HTTP to the emulator and localhost addresses used in development (MS-02). Both come from development settings that also apply to release builds.
 
@@ -50,7 +50,7 @@ The app's own code holds up well. The API key is kept in memory only, never writ
 | MS-02 | The release build allows plain HTTP to local addresses | Medium | high | MASVS-NETWORK-1 | fixed (booking-mobile#21) |
 | MS-03 | A demo API key is compiled into the release build | Low | not detected | M1: Improper Credential Usage | fixed (booking-mobile#21) |
 | MS-04 | App data can be backed up | Low | warning | MASVS-STORAGE-2 | fixed (booking-mobile#21) |
-| MS-05 | The app installs on Android 7, which gets no security updates | Low | high | MASVS-CODE-1 | accepted |
+| MS-05 | The app installs on Android 7, which gets no security updates | Low | high | MASVS-CODE-1 | fixed (booking-mobile#44) |
 
 ## 5. Findings
 
@@ -132,15 +132,15 @@ The app's own code holds up well. The API key is kept in memory only, never writ
 
 ## 8. Retest
 
-The fixes were retested on 27 November 2026: a new release APK was built from `main` of booking-mobile, scanned again, and checked with the same tests.
+The fixes were retested on 27 November 2026 (version 1.1) and again on 4 December 2026 (version 1.2). Each time a new release APK was built from `main` of booking-mobile, scanned again, and checked with the same tests.
 
-| ID | Status | Fix ([booking-mobile#21](https://github.com/Kurtis-H/booking-mobile/pull/21)) | Retest result |
+| ID | Status | Fix | Retest result |
 |---|---|---|---|
-| MS-01 | fixed | Release builds are signed from `android/key.properties`, with no fallback to the debug key. Without it the build fails | Signed by the release key, not the debug certificate. MobSF no longer flags it |
-| MS-02 | fixed | Plain HTTP to the local API is allowed in debug and profile builds only. Release builds are HTTPS-only | No cleartext domain config in the release APK |
-| MS-03 | fixed | The demo key is a compile-time `null` in release builds, and the demo button is hidden. Since the app gained email and password sign-in, the demo email and password are built the same way | `key-user-1`, `user1@example.test` and `booking-demo-password` are in none of the APK's `libapp.so` builds |
-| MS-04 | fixed | `allowBackup="false"`, plus data extraction rules that exclude everything on Android 12 and later | MobSF no longer flags backups |
-| MS-05 | accepted | Wider device reach for a demo app with no data at rest. Revisit as Android 7 to 9 decline | Still present, as expected |
+| MS-01 | fixed | [booking-mobile#21](https://github.com/Kurtis-H/booking-mobile/pull/21): release builds are signed from `android/key.properties`, with no fallback to the debug key. Without it the build fails | Signed by the release key, not the debug certificate. MobSF no longer flags it |
+| MS-02 | fixed | [booking-mobile#21](https://github.com/Kurtis-H/booking-mobile/pull/21): plain HTTP to the local API is allowed in debug and profile builds only. Release builds are HTTPS-only | No cleartext domain config in the release APK |
+| MS-03 | fixed | [booking-mobile#21](https://github.com/Kurtis-H/booking-mobile/pull/21): the demo key is a compile-time `null` in release builds, and the demo button is hidden. Since the app gained email and password sign-in, the demo email and password are built the same way | `key-user-1`, `user1@example.test` and `booking-demo-password` are in none of the APK's `libapp.so` builds |
+| MS-04 | fixed | [booking-mobile#21](https://github.com/Kurtis-H/booking-mobile/pull/21): `allowBackup="false"`, plus data extraction rules that exclude everything on Android 12 and later | MobSF no longer flags backups |
+| MS-05 | fixed (1.2) | [booking-mobile#44](https://github.com/Kurtis-H/booking-mobile/pull/44): `minSdk` raised to 29 (Android 10). In version 1.1 this was accepted for wider device reach | The APK's `minSdk` is 29. MobSF no longer flags it |
 
 booking-mobile's own CI now also checks the release build on every change: a build without a key must fail, a keyed build must not be debug-signed, and the demo key, email and password must not be in the binary.
 

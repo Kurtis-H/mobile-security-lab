@@ -16,7 +16,7 @@ A scanner's output isn't an assessment. MobSF rated three items "high" in this a
 
 ## Status
 
-Version 1.1 of the [report](REPORT.md) is the retest: 4 of 5 findings fixed and verified in a new release build (MS-01 to MS-04), and 1 accepted with its reason (MS-05).
+Versions 1.1 and 1.2 of the [report](REPORT.md) are the retests: all 5 findings are fixed and verified in new release builds. MS-01 to MS-04 were fixed first, and MS-05, at first accepted, by raising `minSdk` to Android 10.
 
 The live status of every finding is on the [quality dashboard](https://kurtis-h.github.io/quality-dashboard/), read from this repo's `findings.py`.
 
