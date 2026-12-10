@@ -93,7 +93,7 @@ jobs:
       - name: Summary
         run: python scripts/summarize.py results/mobsf.json
       - name: Findings present (or stay fixed), every scanner item triaged, the report matches
-        run: python -m pytest -v -p no:cacheprovider
+        run: python -m pytest -v -p no:cacheprovider --junitxml=reports/junit.xml
       - name: Evidence
         if: always()
         run: |
@@ -122,3 +122,9 @@ jobs:
         with:
           name: mobsf-report
           path: results/
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            junit Findings and triage checks (pytest): reports/junit.xml
